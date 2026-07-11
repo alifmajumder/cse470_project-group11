@@ -33,6 +33,10 @@
             @endguest
 
             @auth
+                @if(Auth::user()->role === 'admin')
+                    <a href="/admin/users" style="color: #e53e3e; font-weight: bold; text-decoration: none;">Admin Panel</a>
+                @endif
+                
                 <span style="color: #27ae60; font-weight: bold;">{{ __('messages.nav.welcome', ['name' => Auth::user()->name]) }}</span>
                 <a href="/sms/dashboard">{{ __('messages.nav.sms_dashboard') }}</a>
                 <form action="/logout" method="POST" class="logout-form">

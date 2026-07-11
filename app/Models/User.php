@@ -25,6 +25,7 @@ class User extends Authenticatable
         'phone',
         'district',
         'role',
+        'is_verified',
     ];
 
     /**

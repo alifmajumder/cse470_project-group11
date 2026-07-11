@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MissedCallController;
 use App\Http\Controllers\SmsController;
+use App\Http\Controllers\AdminController;
 
 Route::get('/', function () {
     return view('home');
@@ -46,3 +47,13 @@ Route::get('/lang/{locale}', function (string $locale) {
     }
     return redirect()->back()->withHeaders(['Vary' => 'Accept-Language']);
 })->name('lang.switch')->where('locale', 'en|bn');
+
+// --------------------------------------------------------------------------
+// Feature 19: Admin Dashboard & User Verification
+// --------------------------------------------------------------------------
+
+Route::get('/admin/users', [AdminController::class, 'index'])
+    ->middleware('auth');
+    
+Route::post('/admin/verify/{id}', [AdminController::class, 'verifyUser'])
+    ->middleware('auth');
