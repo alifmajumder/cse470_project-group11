@@ -78,6 +78,10 @@
         <h1>{{ __('messages.home.tagline') }}</h1>
         <p>{{ __('messages.home.subtitle') }}</p>
 
+        <div style="margin: 24px 0; text-align: center;">
+            <a href="/impact" style="display: inline-block; background: #27ae60; color: white; text-decoration: none; padding: 14px 26px; border-radius: 999px; font-size: 16px; font-weight: 700;">View Impact Dashboard</a>
+        </div>
+
         <!-- Interactive Fair Wage Calculator -->
         <div class="calculator-section">
             <h3>Fair Wage Calculator</h3>

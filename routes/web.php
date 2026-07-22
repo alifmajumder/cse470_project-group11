@@ -43,6 +43,9 @@ Route::post('/sms/send-alert', [SmsController::class, 'sendAlertViaHttp'])
 Route::get('/sms/dashboard', [SmsController::class, 'dashboard'])
     ->name('sms.dashboard');
 
+Route::get('/impact', [App\Http\Controllers\ImpactController::class, 'dashboard'])
+    ->name('impact.dashboard');
+
 // Language switcher — stores chosen locale in session
 Route::get('/lang/{locale}', function (string $locale) {
     $supported = ['en', 'bn'];

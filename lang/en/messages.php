@@ -5,12 +5,24 @@ return [
     // ── Navbar ──────────────────────────────────────────────────────────────
     'nav' => [
         'home'          => 'Home',
+        'impact'        => 'Impact',
         'login'         => 'Login',
         'register'      => 'Register',
         'logout'        => 'Logout',
         'welcome'       => 'Welcome, :name',
         'sms_dashboard' => 'SMS Dashboard',
         'switch_lang'   => 'বাংলা',
+    ],
+
+    'impact' => [
+        'page_title'       => 'Impact Dashboard — RuralConnect',
+        'heading'          => 'Impact Dashboard',
+        'subtitle'         => 'Tracking rural opportunity in real time: total jobs created, income received, and families supported.',
+        'jobs_created'     => 'Jobs Created',
+        'income_generated' => 'Income Generated',
+        'families_supported' => 'Families Supported',
+        'note'             => 'These public impact figures are generated from real tasks and payments logged on RuralConnect.',
+        'cta'              => 'Join the Movement',
     ],
 
     // ── Home page ────────────────────────────────────────────────────────────

@@ -61,4 +61,38 @@ class ViewRenderTest extends TestCase
             ->assertSee('My Payments')
             ->assertSee('My Badges');
     }
+
+    public function test_impact_page_displays_dashboard_stats(): void
+    {
+        $employer = User::factory()->create();
+        $worker = User::factory()->create(['phone' => '+8801777777778']);
+
+        $task = Task::create([
+            'employer_id' => $employer->id,
+            'title' => 'Rice Harvest',
+            'category' => 'agriculture',
+            'description' => 'Harvest rice in the field',
+            'wage' => '1500',
+            'district' => 'Barisal',
+            'location' => 'Village',
+            'required_workers' => 2,
+        ]);
+
+        Payment::create([
+            'task_id' => $task->id,
+            'employer_id' => $employer->id,
+            'worker_id' => $worker->id,
+            'amount' => 1500,
+            'method' => 'cash',
+            'paid_at' => now(),
+        ]);
+
+        $this->get('/impact')
+            ->assertOk()
+            ->assertSee('Impact Dashboard')
+            ->assertSee('Jobs Created')
+            ->assertSee('1')
+            ->assertSee('৳1,500.00')
+            ->assertSee('Families Supported');
+    }
 }
