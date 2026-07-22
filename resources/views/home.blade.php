@@ -20,6 +20,18 @@
         .logout-btn:hover { color: #27ae60; }
         .lang-btn { background: #27ae60; color: white; border: none; border-radius: 20px; padding: 6px 16px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; font-family: 'Hind Siliguri', sans-serif; transition: background 0.2s; }
         .lang-btn:hover { background: #219150; }
+
+        /* Calculator Styles */
+        .calculator-section { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); max-width: 500px; width: 100%; margin: 0 auto; }
+        .calculator-section h3 { margin-top: 0; color: #27ae60; font-size: 24px; margin-bottom: 20px; }
+        .calc-form-group { margin-bottom: 15px; display: flex; flex-direction: column; text-align: left; }
+        .calc-form-group label { font-weight: 600; font-size: 14px; margin-bottom: 5px; color: #4a5568; }
+        .calc-form-group input { padding: 10px; border: 1px solid #cbd5e0; border-radius: 5px; font-size: 16px; }
+        .calc-form-group input:focus { outline: none; border-color: #27ae60; }
+        .calc-btn { background: #2c3e50; color: white; border: none; padding: 12px; font-weight: bold; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; transition: background 0.3s; margin-top: 10px; }
+        .calc-btn:hover { background: #1a252f; }
+        .calc-result { margin-top: 20px; text-align: center; display: none; padding: 15px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; }
+        .calc-result span { font-size: 32px; font-weight: bold; color: #166534; display: block; margin-top: 5px; }
     </style>
 </head>
 <body>
@@ -65,6 +77,45 @@
     <div class="hero-section">
         <h1>{{ __('messages.home.tagline') }}</h1>
         <p>{{ __('messages.home.subtitle') }}</p>
+
+        <!-- Interactive Fair Wage Calculator -->
+        <div class="calculator-section">
+            <h3>Fair Wage Calculator</h3>
+            <div class="calc-form-group">
+                <label>Total Budget / Wage (৳)</label>
+                <input type="number" id="calc-total-wage" placeholder="e.g. 1000" min="1">
+            </div>
+            <div class="calc-form-group">
+                <label>Number of Workers Needed</label>
+                <input type="number" id="calc-workers" placeholder="e.g. 4" min="1">
+            </div>
+            <button class="calc-btn" onclick="calculateFairWage()">Calculate Fair Cut</button>
+
+            <div class="calc-result" id="calc-result-box">
+                Guaranteed Fair Wage Per Worker:
+                <span id="calc-fair-wage-amount">৳0.00</span>
+            </div>
+        </div>
     </div>
+
+    <!-- Javascript for the Calculator -->
+    <script>
+        function calculateFairWage() {
+            let totalWage = parseFloat(document.getElementById('calc-total-wage').value);
+            let workers = parseInt(document.getElementById('calc-workers').value);
+            let resultBox = document.getElementById('calc-result-box');
+            let amountDisplay = document.getElementById('calc-fair-wage-amount');
+
+            if (isNaN(totalWage) || isNaN(workers) || workers <= 0 || totalWage <= 0) {
+                alert("Please enter valid numbers for the budget and group size.");
+                return;
+            }
+
+            let fairWage = totalWage / workers;
+            amountDisplay.innerText = "৳" + fairWage.toFixed(2);
+            resultBox.style.display = "block";
+        }
+    </script>
+
 </body>
 </html>
