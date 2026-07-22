@@ -71,6 +71,11 @@ Route::post('/tasks', [TaskController::class, 'store'])->middleware('auth');
 Route::get('/my-tasks', [TaskController::class, 'myTasks'])->middleware('auth');
 
 // --------------------------------------------------------------------------
+// Feature 05: Fair Wage Calculation
+// --------------------------------------------------------------------------
+Route::get('/tasks/{id}', [TaskController::class, 'show'])->middleware('auth');
+
+// --------------------------------------------------------------------------
 // Feature: Worker Job Assignment
 // (supporting infrastructure for Payment Records & Skill Badges below --
 // it's how the app knows which worker actually did which job)
