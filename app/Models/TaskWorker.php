@@ -13,6 +13,8 @@ class TaskWorker extends Model
         'status',
         'joined_at',
         'completed_at',
+        'employer_rating',
+        'employer_review',
     ];
 
     protected function casts(): array

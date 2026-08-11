@@ -9,7 +9,6 @@ use App\Http\Controllers\TaskWorkerController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\BadgeController;
 
-// WHY I DID IT: Pointed the root URL to TaskController@home so the job cards and filter queries actually execute.
 Route::get('/', [TaskController::class, 'home'])->name('home');
 
 Route::get('/register', [AuthController::class, 'create']);
@@ -93,6 +92,8 @@ Route::post('/tasks/{task}/workers/{taskWorker}/complete', [TaskWorkerController
     ->middleware('auth')->name('tasks.workers.complete');
 Route::delete('/tasks/{task}/workers/{taskWorker}', [TaskWorkerController::class, 'cancel'])
     ->middleware('auth')->name('tasks.workers.cancel');
+Route::post('/tasks/{task}/workers/{taskWorker}/rate', [TaskWorkerController::class, 'rateWorker'])
+    ->middleware('auth')->name('tasks.workers.rate');
 
 // --------------------------------------------------------------------------
 // Feature: Payment Record & Receipt

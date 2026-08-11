@@ -140,13 +140,35 @@
                                                     <button type="submit" class="btn btn-success btn-sm">Mark Completed</button>
                                                 </form>
                                             @endif
+                                            
                                             <a href="{{ route('payments.create', [$task, $tw]) }}" class="btn btn-outline btn-sm">Record Payment</a>
+                                            
                                             @if($tw->status !== 'completed' && $workerPayments->isEmpty())
                                                 <form action="{{ route('tasks.workers.cancel', [$task, $tw]) }}" method="POST" onsubmit="return confirm('Remove this worker from the task?');">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-danger btn-sm">Remove</button>
                                                 </form>
+                                            @endif
+
+                                            <!-- FEATURE 11: Trust Score Rating UI -->
+                                            @if($tw->status === 'completed' && !$tw->employer_rating)
+                                                <form action="{{ route('tasks.workers.rate', [$task, $tw]) }}" method="POST" style="display:flex; gap:5px; align-items:center; margin-top: 5px;">
+                                                    @csrf
+                                                    <select name="rating" required class="btn-outline btn-sm" style="padding: 4px; border-radius: 4px;">
+                                                        <option value="">Rate Worker...</option>
+                                                        <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                                                        <option value="4">⭐⭐⭐⭐ (4)</option>
+                                                        <option value="3">⭐⭐⭐ (3)</option>
+                                                        <option value="2">⭐⭐ (2)</option>
+                                                        <option value="1">⭐ (1)</option>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-primary btn-sm">Submit Score</button>
+                                                </form>
+                                            @elseif($tw->employer_rating)
+                                                <div style="margin-top: 5px; font-size:13px; color:#d97706; font-weight:bold;">
+                                                    Rated: {{ str_repeat('⭐', $tw->employer_rating) }} ({{ $tw->employer_rating }}/5)
+                                                </div>
                                             @endif
                                         </div>
                                     </td>

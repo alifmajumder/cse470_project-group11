@@ -153,6 +153,41 @@ class TaskWorkerController extends Controller
         return back()->with('success', 'Worker removed from task.');
     }
 
+    /**
+     * Employer submits a 1 to 5 star rating and review for a completed worker.
+     * This powers Feature 11 (Worker Rating & Trust Score).
+     */
+    /**
+     * Employer submits a 1 to 5 star rating and review for a completed worker.
+     * This powers Feature 11 (Worker Rating & Trust Score).
+     */
+    public function rateWorker(Request $request, Task $task, TaskWorker $taskWorker)
+    {
+        $this->authorizeOwner($task);
+        $this->authorizeBelongsToTask($task, $taskWorker);
+
+        if ($taskWorker->status !== 'completed') {
+            return back()->withErrors(['rating' => 'You can only rate a worker after their job is marked completed.']);
+        }
+
+        if ($taskWorker->employer_rating !== null) {
+            return back()->withErrors(['rating' => 'You have already rated this worker for this task.']);
+        }
+
+        $validated = $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'review' => 'nullable|string|max:500',
+        ]);
+
+        $taskWorker->update([
+            'employer_rating' => $validated['rating'],
+            // THE FIX: Add "?? null" so PHP doesn't crash if the text review is missing!
+            'employer_review' => $validated['review'] ?? null, 
+        ]);
+
+        return back()->with('success', "Trust score submitted! You rated {$taskWorker->worker->name} {$validated['rating']} stars.");
+    }
+
     private function authorizeOwner(Task $task): void
     {
         abort_if($task->employer_id !== Auth::id(), 403, 'Only the employer who posted this task can manage its workers.');
