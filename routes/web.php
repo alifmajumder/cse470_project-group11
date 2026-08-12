@@ -8,8 +8,9 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskWorkerController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\BadgeController;
+use App\Http\Controllers\ProfileController; 
+use App\Http\Controllers\NotificationController;
 
-// WHY I DID IT: Pointed the root URL to TaskController@home so the job cards and filter queries actually execute.
 Route::get('/', [TaskController::class, 'home'])->name('home');
 
 Route::get('/register', [AuthController::class, 'create']);
@@ -93,6 +94,12 @@ Route::post('/tasks/{task}/workers/{taskWorker}/complete', [TaskWorkerController
     ->middleware('auth')->name('tasks.workers.complete');
 Route::delete('/tasks/{task}/workers/{taskWorker}', [TaskWorkerController::class, 'cancel'])
     ->middleware('auth')->name('tasks.workers.cancel');
+Route::post('/tasks/{task}/workers/{taskWorker}/approve', [TaskWorkerController::class, 'approve'])
+    ->middleware('auth')->name('tasks.workers.approve');
+Route::post('/tasks/{task}/workers/{taskWorker}/reject', [TaskWorkerController::class, 'reject'])
+    ->middleware('auth')->name('tasks.workers.reject');
+Route::post('/tasks/{task}/workers/{taskWorker}/rate', [TaskWorkerController::class, 'rateWorker'])
+    ->middleware('auth')->name('tasks.workers.rate');
 
 // --------------------------------------------------------------------------
 // Feature: Payment Record & Receipt
@@ -115,3 +122,13 @@ Route::get('/my-badges', [BadgeController::class, 'myBadges'])
     ->middleware('auth')->name('badges.mine');
 Route::get('/workers/{user}/badges', [BadgeController::class, 'profile'])
     ->middleware('auth')->name('badges.profile');
+
+
+// --------------------------------------------------------------------------
+// User Profile & Trust Score Settings
+// --------------------------------------------------------------------------
+Route::get('/profile', [ProfileController::class, 'show'])->middleware('auth')->name('profile.show');
+Route::post('/profile', [ProfileController::class, 'update'])->middleware('auth')->name('profile.update');
+
+Route::post('/notifications/mark-read', [NotificationController::class, 'markAllRead'])
+    ->middleware('auth')->name('notifications.read');

@@ -18,6 +18,14 @@
         .lang-btn { background: #27ae60; color: white; border: none; border-radius: 20px; padding: 6px 16px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; font-family: 'Hind Siliguri', sans-serif; transition: background 0.2s; }
         .lang-btn:hover { background: #219150; }
 
+        /* Notification Bell Styles */
+        .notif-dropdown { position: relative; display: inline-block; margin-right: 15px; }
+        .notif-content { display: none; position: absolute; right: 0; top: 30px; background-color: white; min-width: 280px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); border-radius: 8px; border: 1px solid #e2e8f0; z-index: 100; max-height: 350px; overflow-y: auto; }
+        .notif-dropdown:hover .notif-content { display: block; }
+        .notif-item { padding: 12px; border-bottom: 1px solid #edf2f7; font-size: 13px; line-height: 1.4; color: #4a5568; }
+        .notif-item:last-child { border-bottom: none; }
+        .notif-badge { position: absolute; top: -5px; right: -8px; background: #e53e3e; color: white; border-radius: 50%; padding: 2px 6px; font-size: 11px; font-weight: bold; }
+
         /* Two-Column Main Layout */
         .header-text { text-align: center; padding: 40px 20px 20px; }
         .header-text h1 { font-size: 48px; margin-bottom: 10px; color: #27ae60; margin-top: 0; }
@@ -100,6 +108,32 @@
                 <a href="/my-payments" style="color: #4a5568; font-weight: 600; text-decoration: none; margin-right: 15px;">My Payments</a>
                 <a href="/my-badges" style="color: #4a5568; font-weight: 600; text-decoration: none; margin-right: 15px;">My Badges</a>
                 <a href="/sms/dashboard" style="color: #4a5568; font-weight: 600; text-decoration: none; margin-right: 15px;">{{ __('messages.nav.sms_dashboard') }}</a>
+                
+                <!-- NOTIFICATION BELL WIDGET -->
+                <div class="notif-dropdown">
+                    <span style="font-size: 20px; cursor: pointer;" onclick="markNotificationsAsRead()">🔔</span>
+                    @php
+                        $unreadCount = Auth::user()->notifications()->where('is_read', false)->count();
+                        $recentNotifs = Auth::user()->notifications()->take(5)->get();
+                    @endphp
+                    
+                    @if($unreadCount > 0)
+                        <span id="notif-badge" class="notif-badge">{{ $unreadCount }}</span>
+                    @endif
+                    
+                    <div class="notif-content">
+                        @forelse($recentNotifs as $notif)
+                            <div class="notif-item" style="{{ !$notif->is_read ? 'font-weight: 700; background: #f0fdf4;' : '' }}">
+                                {{ $notif->message }}
+                                <div style="font-size: 11px; color: #a0aec0; margin-top: 4px;">{{ $notif->created_at->diffForHumans() }}</div>
+                            </div>
+                        @empty
+                            <div class="notif-item" style="text-align: center; font-style: italic;">No notifications yet.</div>
+                        @endforelse
+                    </div>
+                </div>
+
+                <a href="{{ route('profile.show') }}" style="color: #27ae60; font-weight: 700; text-decoration: none; margin-right: 15px;">Profile Settings</a>
                 
                 <form action="/logout" method="POST" class="logout-form">
                     @csrf
@@ -201,13 +235,13 @@
             
             @auth
                 @if(session('success'))
-                    <div style="background: #f0fdf4; color: #166534; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #bbf7d0; font-weight: bold;">
+                    <div class="alert-success" style="background: #f0fdf4; color: #166534; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #bbf7d0; font-weight: bold;">
                         ✅ {{ session('success') }}
                     </div>
                 @endif
 
                 @if($errors->any())
-                    <div style="background: #fef2f2; color: #b91c1c; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #fecaca; font-weight: bold;">
+                    <div class="alert-error" style="background: #fef2f2; color: #b91c1c; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #fecaca; font-weight: bold;">
                         ❌ {{ $errors->first() }}
                     </div>
                 @endif
@@ -254,9 +288,10 @@
                             <div class="job-footer">
                                 <span class="job-wage">৳{{ $task->wage }}</span>
                                 
+                                <!-- UPDATED "APPLY" BUTTON -->
                                 <form action="{{ route('tasks.workers.take', $task->id) }}" method="POST" style="margin: 0;">
                                     @csrf
-                                    <button type="submit" class="apply-btn" style="border: none; cursor: pointer;">Take Task</button>
+                                    <button type="submit" class="apply-btn" style="border: none; cursor: pointer;">Apply for Job</button>
                                 </form>
                             </div>
                         </div>
@@ -291,5 +326,23 @@
         }
     </script>
 
+    <!-- Javascript for Notifications -->
+    <script>
+        function markNotificationsAsRead() {
+            let badge = document.getElementById('notif-badge');
+            
+            if (badge) {
+                badge.style.display = 'none';
+                
+                fetch('{{ route('notifications.read') }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Content-Type': 'application/json'
+                    }
+                });
+            }
+        }
+    </script>
 </body>
 </html>

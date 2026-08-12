@@ -41,8 +41,13 @@
         table.workers-table th, table.workers-table td { text-align: left; padding: 10px; border-bottom: 1px solid #edf2f7; font-size: 14px; }
         table.workers-table th { color: #a0aec0; font-size: 11px; text-transform: uppercase; }
         .worker-status { padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        
+        /* NEW STATUS COLORS */
         .worker-status.assigned { background: #fefcbf; color: #975a16; }
         .worker-status.completed { background: #c6f6d5; color: #276749; }
+        .worker-status.pending { background: #e2e8f0; color: #4a5568; }
+        .worker-status.rejected { background: #fed7d7; color: #c53030; }
+
         .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
         .no-workers { color: #a0aec0; font-size: 14px; font-style: italic; padding: 10px 0; }
         .payment-line { font-size: 13px; margin-bottom: 3px; }
@@ -108,11 +113,24 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($task->taskWorkers->where('status', '!=', 'cancelled') as $tw)
+                            @foreach($task->taskWorkers as $tw)
                                 @php $workerPayments = $payments->get("{$task->id}-{$tw->worker_id}", collect()); @endphp
                                 <tr>
                                     <td>
                                         <strong>{{ $tw->worker->name }}</strong><br>
+                                        
+                                        <!-- NEW: Displaying the Worker's Trust Score -->
+                                        @php $workerScore = $tw->worker->averageTrustScore(); @endphp
+                                        @if($workerScore > 0)
+                                            <span style="font-size: 12px; color: #d97706; font-weight: bold; display: inline-block; margin: 2px 0;">
+                                                ⭐ {{ number_format($workerScore, 1) }}/5
+                                            </span><br>
+                                        @else
+                                            <span style="font-size: 12px; color: #a0aec0; font-style: italic; display: inline-block; margin: 2px 0;">
+                                                No ratings yet
+                                            </span><br>
+                                        @endif
+
                                         <a href="{{ route('badges.profile', $tw->worker) }}" style="font-size:12px; color:#3182ce; text-decoration:none;">View badges &rarr;</a>
                                     </td>
                                     <td>{{ $tw->worker->phone ?? 'N/A' }}</td>
@@ -134,19 +152,50 @@
                                     </td>
                                     <td>
                                         <div class="actions-cell">
-                                            @if($tw->status !== 'completed')
-                                                <form action="{{ route('tasks.workers.complete', [$task, $tw]) }}" method="POST">
+                                            @if($tw->status === 'pending')
+                                                <form action="{{ route('tasks.workers.approve', [$task, $tw]) }}" method="POST" style="margin: 0;">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                                </form>
+                                                <form action="{{ route('tasks.workers.reject', [$task, $tw]) }}" method="POST" style="margin: 0;">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                                </form>
+                                            @elseif($tw->status === 'assigned')
+                                                <form action="{{ route('tasks.workers.complete', [$task, $tw]) }}" method="POST" style="margin: 0;">
                                                     @csrf
                                                     <button type="submit" class="btn btn-success btn-sm">Mark Completed</button>
                                                 </form>
+                                                
+                                                <a href="{{ route('payments.create', [$task, $tw]) }}" class="btn btn-outline btn-sm">Record Payment</a>
+                                                
+                                                @if($workerPayments->isEmpty())
+                                                    <form action="{{ route('tasks.workers.cancel', [$task, $tw]) }}" method="POST" onsubmit="return confirm('Remove this worker from the task?');" style="margin: 0;">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                                    </form>
+                                                @endif
                                             @endif
-                                            <a href="{{ route('payments.create', [$task, $tw]) }}" class="btn btn-outline btn-sm">Record Payment</a>
-                                            @if($tw->status !== 'completed' && $workerPayments->isEmpty())
-                                                <form action="{{ route('tasks.workers.cancel', [$task, $tw]) }}" method="POST" onsubmit="return confirm('Remove this worker from the task?');">
+
+                                            <!-- FEATURE 11: Trust Score Rating UI -->
+                                            @if($tw->status === 'completed' && !$tw->employer_rating)
+                                                <form action="{{ route('tasks.workers.rate', [$task, $tw]) }}" method="POST" style="display:flex; gap:5px; align-items:center; margin-top: 5px;">
                                                     @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                                    <select name="rating" required class="btn-outline btn-sm" style="padding: 4px; border-radius: 4px;">
+                                                        <option value="">Rate Worker...</option>
+                                                        <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                                                        <option value="4">⭐⭐⭐⭐ (4)</option>
+                                                        <option value="3">⭐⭐⭐ (3)</option>
+                                                        <option value="2">⭐⭐ (2)</option>
+                                                        <option value="1">⭐ (1)</option>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-primary btn-sm">Submit Score</button>
                                                 </form>
+                                            @elseif($tw->employer_rating)
+                                                <div style="margin-top: 5px; font-size:13px; color:#d97706; font-weight:bold;">
+                                                    Rated: {{ str_repeat('⭐', $tw->employer_rating) }} ({{ $tw->employer_rating }}/5)
+                                                </div>
                                             @endif
                                         </div>
                                     </td>
@@ -179,6 +228,21 @@
                     👤 Employer: <strong>{{ $tw->task->employer->name ?? 'N/A' }}</strong> (📞 {{ $tw->task->employer->phone ?? 'N/A' }})
                 </div>
                 <p style="margin: 0; color: #4a5568; font-size: 14px;">{{ $tw->task->description }}</p>
+                
+                <!-- FEATURE 11: Worker sees the rating they received! -->
+                @if($tw->employer_rating)
+                    <div style="margin-top: 15px; padding-top: 12px; border-top: 1px dashed #cbd5e0; font-size: 14px;">
+                        <strong style="color: #d97706;">Employer Rating:</strong> 
+                        {{ str_repeat('⭐', $tw->employer_rating) }} 
+                        <span style="color: #718096; font-weight: bold;">({{ $tw->employer_rating }}/5)</span>
+                        
+                        @if($tw->employer_review)
+                            <div style="margin-top: 5px; color: #4a5568; font-style: italic;">
+                                "{{ $tw->employer_review }}"
+                            </div>
+                        @endif
+                    </div>
+                @endif
             </div>
         @empty
             <div class="task-card">

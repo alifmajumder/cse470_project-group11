@@ -88,4 +88,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserBadge::class);
     }
+    /** Calculate the average 5-star trust score for this worker. */
+    public function averageTrustScore(): float
+    {
+        return (float) $this->taskAssignments()
+            ->whereNotNull('employer_rating')
+            ->avg('employer_rating');
+    }
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class)->latest();
+    }
 }
