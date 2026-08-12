@@ -65,10 +65,8 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
             
-            if (Auth::user()->role === 'admin') {
-                return redirect('/admin/users')->with('success', 'Welcome Back, Admin!');
-            }
-
+            // FIX: Removed the admin-specific override redirect here.
+            // Now all users, including admins, go directly to the homepage.
             return redirect()->intended('/')->with('success', 'Logged in successfully!');
         }
 

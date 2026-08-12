@@ -80,14 +80,20 @@
 </head>
 <body>
     <nav class="navbar">
-        <!-- LEFT: Brand Title & Welcome Message Grouped Together -->
+        <!-- LEFT: Brand Title, Welcome Message, and Admin Badge -->
         <div style="display: flex; align-items: center; gap: 20px;">
             <a href="/" class="navbar-brand">RuralConnect</a>
             
             @auth
-                <span style="color: #4a5568; font-size: 15px; font-weight: 600;">
-                    {{ __('messages.nav.welcome', ['name' => Auth::user()->name]) }}
-                </span>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="color: #4a5568; font-size: 15px; font-weight: 600;">
+                        {{ __('messages.nav.welcome', ['name' => Auth::user()->name]) }}
+                    </span>
+                    
+                    @if(Auth::user()->role === 'admin')
+                        <a href="/admin/users" style="background: #e53e3e; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; text-decoration: none; text-transform: uppercase; letter-spacing: 0.5px;">Admin Dashboard</a>
+                    @endif
+                </div>
             @endauth
         </div>
 
@@ -99,9 +105,7 @@
             @endguest
 
             @auth
-                @if(Auth::user()->role === 'admin')
-                    <a href="/admin/users" style="color: #e53e3e; font-weight: bold; text-decoration: none;">Admin Panel</a>
-                @endif
+                <!-- The old admin panel link was deleted from here! -->
 
                 <a href="/tasks/create" style="background: #2c3e50; color: white; padding: 6px 16px; border-radius: 20px; text-decoration: none; font-size: 14px; font-weight: 600; margin-right: 15px;">Post a Job</a>
                 <a href="/my-tasks" style="color: #4a5568; font-weight: 600; text-decoration: none; margin-right: 15px;">My Tasks</a>

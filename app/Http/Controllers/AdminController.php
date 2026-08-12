@@ -9,7 +9,8 @@ class AdminController extends Controller
 {
     public function index()
     {
-        $users = User::where('role', 'user')->get();
+        $users = User::where('role', '!=', 'admin')->latest()->get();
+        
         return view('admin.users_dashboard', compact('users'));
     }
 
@@ -19,6 +20,6 @@ class AdminController extends Controller
         $user->is_verified = true;
         $user->save();
         
-        return redirect()->back();
+        return redirect()->back()->with('success', 'User successfully verified!');
     }
 }
